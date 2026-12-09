@@ -20,7 +20,7 @@ Both run on core 1, so they must be in RAM (KEEPINRAM), as must anything they re
 
 DVIRenderLine(line,rgb) draws a line as core 1 does (the override, else the renderer, else black). The runtime draws its window with it, so the display looks the same.
 
-DVISetDisplayArea(x,y,width,height) says which part of the 320 x 240 matters. The runtime's window shows only that part (and is resized to fit it) ; on the board it does nothing. The COMX sets it to its picture, 240 x 216 (PAL) or 240 x 192 (NTSC).
+DVISetDisplayArea(x,y,width,height) says which part of the 320 x 240 matters. The runtime's window shows only that part (and is resized to fit it) ; on the board it does nothing. The COMX sets it to its picture, 240 x 216 (PAL) or 240 x 192 (NTSC), with a 6 pixel border round it.
 
 DVIGetLateScanlines() returns the number of lines that core 1 did not have ready in time (libdvi shows these as red). It should stay at 0.
 

@@ -164,7 +164,7 @@ See `display.md` for the display, and the source for the details (each module in
 - **ESC** closes the runtime, as in all the framework's programs : use END or CTRL+ESC for the COMX's ESC.
 - **The disassembler** shows every `SEP R4` (`$D4`) as a `CALL` with an address, even in code (such as the title screen) that uses R4 differently.
 - **Files** : `.comx` types 0 and "LIST" files in the software directory are not supported (they are not in the format, see `comx_format.md`).
-- **Window size** : the runtime's window shows just the COMX's picture : 240 x 216 pixels (PAL) or 240 x 192 (NTSC), each pixel 6 x 4 (1440 x 864, or 1440 x 768). The border round the picture (in the background colour), which a TV would show some of, is not shown. On the board the picture is in the middle of the 320 x 240 display, with the border.
+- **Window size** : the runtime's window shows the COMX's picture, 240 x 216 pixels (PAL) or 240 x 192 (NTSC), with a border of 6 pixels (about a character's width) round it in the background colour : each pixel 6 x 4, so 1512 x 912 (or 1512 x 816). On the board the picture is in the middle of the 320 x 240 display, with the border round it.
 
 ## Sources
 

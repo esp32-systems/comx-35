@@ -33,6 +33,7 @@ VISSTATE vis;
 #define NTSC_DISPLAY_LINES  (192)
 #define DISPLAY_WIDTH       (240)
 #define X_ORIGIN            ((DVI_WIDTH - DISPLAY_WIDTH) / 2)
+#define BORDER              (6)                                                     // Border shown in the runtime : a character
 
 static uint16_t palette[72];                                                        // RGB555 : 0-7 the plain colours, 8 + c*8 + l
 
@@ -75,7 +76,9 @@ void VISReset(bool pal) {
         for (int l = 0;l < 8;l++) palette[8 + c * 8 + l] = VISGetRGB(c,l);
     }
     SNDVISReset();
-    DVISetDisplayArea(X_ORIGIN,(DVI_HEIGHT - VISDisplayLines()) / 2,DISPLAY_WIDTH,VISDisplayLines());
+    int top = (DVI_HEIGHT - VISDisplayLines()) / 2;                                 // The picture, and a border of about
+    DVISetDisplayArea(X_ORIGIN - BORDER,top - BORDER,                               // a character's width round it (the
+                      DISPLAY_WIDTH + 2 * BORDER,VISDisplayLines() + 2 * BORDER);   // runtime's window shows just this).
 }
 
 /**
