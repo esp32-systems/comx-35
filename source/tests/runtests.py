@@ -219,7 +219,8 @@ def TestPrograms(r):
         def One(name):
             with open(os.path.join(DISKS,name),"rb") as f: head = f.read(5)
             if head[1:] != b"COMX" or head[0] not in (1,2): return None
-            return name if "ERR CODE" in Run(tmp,900,"-load",name,"-run").Text() else ""
+            text = Run(tmp,900,"-load",name,"-run").Text()
+            return name if "ERR CODE" in text.replace("ERR CODE 62","") else ""     # (62 : it wants a card in the expansion box.)
         with ThreadPoolExecutor(4) as pool: results = list(pool.map(One,names))
     bad = [n for n in results if n]
     r.Check("{0} programs start, with no error from BASIC".format(len([n for n in results if n is not None])),not bad,bad)
