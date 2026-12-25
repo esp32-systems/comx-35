@@ -1,5 +1,0 @@
-/* Read only data left out of .rodata (in flash) goes in .data (RAM) instead. cpu.c.o and
-   vis_video.c.o are left out so CPUExecute()'s switch jump tables, and the display's tables
-   (used on core 1) are in RAM, and do not read flash. This replaces the SDK's
-   default_rodata_excludes.incl, which leaves out libgcc and libm. */
-*(EXCLUDE_FILE(*libgcc.a: *libm.a: *cpu.c.o: *vis_video.c.o: *vis_sound.c.o) .rodata*)

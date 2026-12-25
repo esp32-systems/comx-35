@@ -2,36 +2,34 @@
 # *******************************************************************************************
 #
 #       Name :      Makefile
-#       Purpose :   Top level makefile : builds or cleans every application
-#       Date :      9th December 2026
-#       Author :    Paul Robson (paul@robsons.org.uk)
+#       Purpose :   Top level makefile : builds or cleans every application and test
+#       Date :      11th December 2026
+#       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
 # *******************************************************************************************
 #
-#		make / make build 	configure (if not already done) and compile every app
-#		make cmake 			reconfigure every app
-#		make compile 		compile every app (must already be configured)
+#		make / make build 	compile every app for the board
 #		make clean 			remove every app's build directory
 #		make list 			show the apps that will be processed
+#		make emulators		build every app for the PC (SDL3), into build/<app>
 #
 # *******************************************************************************************
 
-APPS := $(patsubst %/Makefile,%,$(wildcard source/apps/*/Makefile))
+APPS := $(patsubst %/Makefile,%,source/comx35/Makefile $(wildcard source/tests/*/Makefile))
 
-.PHONY: build cmake compile clean list
+.PHONY: build compile clean list emulators
 
-build:
-	@for app in $(APPS); do \
-		echo "==== $$app ====" ; \
-		if [ ! -f $$app/build/Makefile ]; then $(MAKE) -C $$app cmake || exit 1; fi ; \
-		$(MAKE) -C $$app compile || exit 1; \
-	done
-
-cmake compile clean:
+build compile clean:
 	@for app in $(APPS); do \
 		echo "==== $$app : $@ ====" ; \
-		$(MAKE) -C $$app $@ || exit 1; \
+		$(MAKE) -C $$app $(if $(filter build,$@),compile,$@) || exit 1; \
+	done
+
+emulators:
+	@for app in $(APPS); do \
+		echo "==== $$app : emulator ====" ; \
+		$(MAKE) -C $$app emulator || exit 1; \
 	done
 
 list:

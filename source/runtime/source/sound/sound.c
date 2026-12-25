@@ -2,35 +2,23 @@
 // *******************************************************************************************
 //
 //      Name :      sound.c
-//      Purpose :   Sound output for the runtime, using SDL 3 : the sample source (SNDSetSource()),
-//                  played through an SDL audio stream.
-//      Date :      7th December 2026
-//      Author :    Paul Robson (paul@robsons.org.uk)
+//      Purpose :   Sound output for the runtime, using SDL 3 : the sound source, with the
+//                  beep and samples over it, played through an SDL audio stream in stereo.
+//      Date :      11th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
 // *******************************************************************************************
 // *******************************************************************************************
 
 #include <runtime.h>
 
-#define RUNTIME_SAMPLE_RATE (44100)
+#define RUNTIME_SAMPLE_RATE (48000)                                                 // As the board.
 
 static SDL_AudioStream *audioStream = NULL;
-static volatile SNDSOURCE source = NULL;                                            // What is played
-static volatile bool muted = false;                                                 // SNDMute()
-
-/**
- * @brief      Set the sample source, NULL for silence.
- */
-void SNDSetSource(SNDSOURCE newSource) {
-    source = newSource;
-}
-
-/**
- * @brief      Silence (the source not called), or not.
- */
-void SNDMute(bool mute) {
-    muted = mute;
-}
+static volatile SNDSOURCEFUNCTION soundSource = NULL;
+static int16_t recent[SOUND_RECENT * 2];                                            // The last played, a ring
+static volatile int recentNext = 0;
+static volatile bool muted = false;
 
 /**
  * @brief      Called by SDL (on its audio thread) when it wants more samples.
@@ -45,9 +33,17 @@ static void SDLCALL _SOUNDCallback(void *userdata,SDL_AudioStream *stream,int ad
     int samples = additionalAmount / (2 * sizeof(int16_t));
     while (samples > 0) {
         int count = samples < 512 ? samples : 512;
-        SNDSOURCE src = source;
+        SNDSOURCEFUNCTION source = soundSource;
+        if (source != NULL && !muted) {
+            source(buffer,count);
+        } else {
+            memset(buffer,0,count * 2 * sizeof(int16_t));
+        }
         for (int i = 0;i < count;i++) {
-            if (src == NULL || muted) buffer[i*2] = buffer[i*2+1] = 0; else src(&buffer[i*2],&buffer[i*2+1]);
+            _SNDSampleMix(&buffer[i*2],&buffer[i*2+1]);                             // Any samples and beep, over it.
+            _SNDBeepMix(&buffer[i*2],&buffer[i*2+1]);
+            recent[recentNext] = buffer[i*2];recent[recentNext+1] = buffer[i*2+1];
+            recentNext = (recentNext + 2) % (SOUND_RECENT * 2);
         }
         SDL_PutAudioStreamData(stream,buffer,count * 2 * sizeof(int16_t));
         samples -= count;
@@ -104,4 +100,41 @@ int SNDGetSampleFrequency(void) {
  * @brief      Initialise the sound system : SYSOpen() has opened the device.
  */
 void SNDInitialise(void) {
+}
+
+/**
+ * @brief      The last sound played, for tests : exactly what went to the hardware.
+ *
+ * @param      stereo  SOUND_RECENT pairs of samples
+ */
+void SNDGetRecent(int16_t *stereo) {
+    int start = recentNext;                                                         // (A sample or two may be newer.)
+    for (int i = 0;i < SOUND_RECENT * 2;i++) stereo[i] = recent[(start + i) % (SOUND_RECENT * 2)];
+}
+
+/**
+ * @brief      Set what is played.
+ *
+ * @param[in]  source  The sound source, or NULL for silence.
+ */
+void SNDSetSource(SNDSOURCEFUNCTION source) {
+    soundSource = source;
+}
+
+/**
+ * @brief      Mute the sound, not calling the source, or start it again.
+ *
+ * @param[in]  mute  true to mute
+ */
+void SNDMute(bool mute) {
+    muted = mute;
+}
+
+/**
+ * @brief      Set the output volume.
+ *
+ * @param[in]  volume  0 (silent) to 100
+ */
+void SNDSetVolume(int volume) {
+    if (audioStream != NULL) SDL_SetAudioStreamGain(audioStream,(volume < 0 ? 0 : (volume > 100 ? 100 : volume)) / 100.0f);
 }

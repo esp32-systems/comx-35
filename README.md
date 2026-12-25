@@ -1,34 +1,35 @@
 # comx-35
 
-An emulator for the COMX-35 home computer (1983 : RCA CDP1802 CPU, CDP1869/1870 video and sound, CDP1871 keyboard), which runs on a PC (SDL 3) and on the Olimex RP2350PC board, from the same source, with a CPU debugger built in.
+### COMX-35 emulation on the ESP32-P4-PC board
+
+This is an emulator for the COMX-35, a home computer of 1983 built round RCA's CDP1802. It runs on the Olimex ESP32-P4-PC (HDMI, USB keyboard and gamepads, SD card) and, with the same code, on a PC. Its ROM isn't here : `documents/roms.md` says which it is, and where it goes. `documents/limits.md` says how close it is to a real one.
+
+| | |
+| :-: | --- |
+| **Programs** | `.comx` files load at once, from the menu or with `PLOAD "NAME"`. `PSAVE "NAME"` makes one. |
+| **The picture** | The CDP1869 and CDP1870's, a line at a time, for a PAL COMX or an NTSC one. |
+| **The sound** | The tone and the noise. |
+| **The menu (Print Screen)** | Programs, the television, and the speed. |
+| **The debugger (Scroll Lock)** | The registers, code disassembled, the video chips and memory. Step, step over, run to a breakpoint, reset. |
 
 ```
-cd source/apps/comx35
-make run                                            # the PC version
-make run ARGS="-load \"Appel Plukker\" -run"        # load and run a program
-make cmake compile                                  # the RP2350PC version (build/comx35.uf2)
+make -C source/comx35 run         on the PC
+make -C source/comx35 upload      on the board
 ```
-
-On the COMX, `PLOAD "NAME"` loads `NAME.comx` from the `software` directory (or the USB stick on the board), and `PSAVE "NAME"` saves one.
 
 ## Documents
 
-| Document | Contents |
+| In `documents/` | |
 | --- | --- |
-| [documents/emulator.md](documents/emulator.md) | How to use the emulator : building, the command line, loading and saving, keys, the joystick, the debugger, and known issues. |
-| [documents/comx_format.md](documents/comx_format.md) | The .comx file format. |
-| [documents/display.md](documents/display.md) | How the display, page memory and character memory work, and how the CPU reaches them. |
-| [documents/basic_rom.md](documents/basic_rom.md) | The ROM (comx.rom) : how it works, with a disassembly (basic_rom.asm, basic_rom.listing). |
-| [documents/getstarted.md](documents/getstarted.md), [documents/modules.md](documents/modules.md) | The RP2350PC framework (from the Pugputer project) it is built on : setting up, the library and applications. |
-| documents/library/ | Each part of the library, including the CDP1802 ([cpu1802.md](documents/library/cpu1802.md)) and its debugger ([debugspec.md](documents/library/debugspec.md)). |
-| documents/*.pdf | The COMX-35 Technical Manual, and the data sheets for the CDP1802, CDP1869/1870/1876 and CDP1871. |
+| `install.md` | Putting a ready made version on the board, or on Windows |
+| `roms.md` | The ROM it needs, and where it goes |
+| `usage.md` | How to build it and use it, the options, programs, the keys, and `control.py` |
+| `comx-files.md` | What is in a `.comx` file |
+| `limits.md` | What isn't emulated, or isn't exactly |
+| `enhancements.md` | What it has that a real one doesn't |
+| `validation.md` | Programs that were tried |
+| `todo.md` | What is left to do |
+| `components/` | A page for each part |
+| `development/` | For working on it. Start with `aistatus.md` |
 
-## Layout
-
-| Directory | Contents |
-| --- | --- |
-| source/apps/comx35 | The emulator : main.c, and a module for each part of the machine in app/ (see include/comx35.h). |
-| source/library | The framework : DVI, USB, keyboard, gamepad, sound, and the CDP1802 CPU and debugger. |
-| source/runtime | The SDL 3 version of the framework's low level parts. storage links to software. |
-| source/environment | The makefiles. |
-| software | COMX-35 programs, as .comx files. |
+It is under the MIT licence (`LICENSE`), with some parts by others (`NOTICE`).

@@ -3,8 +3,8 @@
 #
 #       Name :      common.linux.make
 #       Purpose :   Common make
-#       Date :      4th December 2026
-#       Author :    Paul Robson (paul@robsons.org.uk)
+#       Date :      11th December 2026
+#       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
 # *******************************************************************************************
@@ -19,6 +19,12 @@ OS = linux
 
 CC = gcc
 PYTHON = python3
+PIO = pio
+#
+#       The board's USB-C port (USB Serial/JTAG) : upload and the log.
+#
+SERIAL_PORT = /dev/ttyACM0
+SERIAL_BAUD_RATE = 115200
 
 # *******************************************************************************************
 #
@@ -44,5 +50,3 @@ SOURCEDIR = $(ROOTDIR)source/
 ifndef VERBOSE
 .SILENT:
 endif
-
-

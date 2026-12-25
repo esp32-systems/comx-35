@@ -1,0 +1,20 @@
+# Changes
+
+Newest first.
+
+## 25th December 2026 : the reference design, and the ESP32-P4-PC
+
+It was for the Olimex RP2350PC. It is now for the ESP32-P4-PC, and follows `common/reference.md`. No program's memory changed (`../validation.md`).
+
+- **The ROM is a file**, in `/roms/comx35` on the SD card, and no longer built in or in the repository (`../roms.md`).
+- **The programs, the ROM's disassembly and the manuals are out of the repository** too, as they aren't ours to publish. They are still in the owner's copy, in `disks` and `documents/reference`.
+- **The shared parts** (common, display, USB, HID, keyboard, sound, storage, ROMs, network, the build and the runtime) are the X16's. The RP2350PC's are gone.
+- **A menu**, on Print Screen or F12 : programs, PAL or NTSC, and the speed. The settings are kept.
+- **The debugger** is the X16's, with the 1802's registers, on Scroll Lock, which was F6. It no longer writes into memory for a breakpoint.
+- **ESC** is the COMX's ESC. It closed the PC's program before.
+- **The picture is drawn as it is scanned**, a line at a time. It was drawn from what was there at any time.
+- **The sound runs with the machine.** Each sample is an average, so high tones no longer make false low ones.
+- **`-speed`** is how many times the whole machine's speed, with 0 for flat out. It was a percentage, of the CPU alone.
+- **Options** : `-call` was `-exec`. `-mute` and `-fastboot` have gone : it is always fast if there is something to load. `-frames`, `-screenshot`, `-dump`, `-wav`, `-storage`, `-headless` and `-control` are new.
+- **Programs are looked for** in the last one's folder, `comx35` and the top one.
+- **`control.py`**, and `runtests.py`.

@@ -4,7 +4,7 @@
 //      Name :      usb.c
 //      Purpose :   USB functions
 //      Date :      4th December 2026
-//      Author :    Paul Robson (paul@robsons.org.uk)
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
 // *******************************************************************************************
 // *******************************************************************************************
@@ -19,7 +19,6 @@ static USBHANDLERFUNCTION handlers[8];
  */
 void USBInitialise(void) {    
     handlerCount = 0;
-    FSCDInitialise();
 }
 
 
@@ -78,12 +77,4 @@ void USBDispatchPacket(USBREPORT *r) {
     }
 }
 
-/**
- * @brief      Check to see if the file system is available. The emulator always
- *             uses the storage directory, so it always is.
- *
- * @return     true
- */
-bool USBIsFileSystemAvailable(void) {
-    return true;
-}
+void USBPretend(USBREPORT *r) { USBDispatchPacket(r); }                             // For tests

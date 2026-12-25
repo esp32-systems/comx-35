@@ -1,0 +1,19 @@
+  -load <file>        start, and load a .comx program, from the storage
+  -run                and run it
+  -type <text>        type it when BASIC is ready : \n is RETURN
+  -ntsc, -pal         which COMX : 60 frames a second or 50 (the last one the menu chose ; at
+                      first PAL)
+  -bin <file>,<addr>  load the bytes of a file at an address, in hex
+  -call <addr>        and CALL(@addr) : run machine code
+  -speed <n>          run at n times the speed (1-16) ; 0, or max, is flat out
+  -frames <n>         run for n frames, then close
+  -screenshot <file>  save the display, as a PPM file on the PC, when it closes
+  -dump <file>        save the memory when it closes : the 32K of RAM, the 1K page memory, the
+                      2K character memory, and the registers
+  -wav <file>         record the sound (16 bit mono)
+
+Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
+
+Its ROM goes in roms/comx35 on the storage : see documents/roms.md.
+
+Example : comx35 -load "comx35/Appel Plukker.comx" -run

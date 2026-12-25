@@ -3,8 +3,8 @@
 #
 #       Name :      system.make
 #       Purpose :   Top level make include
-#       Date :      4th December 2026
-#       Author :    Paul Robson (paul@robsons.org.uk)
+#       Date :      11th December 2026
+#       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
 
@@ -26,8 +26,5 @@ ifeq ($(OS),Windows_NT)
     BACKSLASH := 1
 endif
 
-#@echo "Operation System found: $(OS_NAME)"
-
 ROOTDIR =  $(dir $(realpath $(lastword $(MAKEFILE_LIST))))../
 include $(ROOTDIR)environment/common.$(OS_NAME).make
-

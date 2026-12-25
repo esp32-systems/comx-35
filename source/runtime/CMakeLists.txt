@@ -1,23 +1,33 @@
+# *******************************************************************************************
+# *******************************************************************************************
 #
-#       To add a module, add it to include_directories and non bottom tier interface libraries
-#       Could 'appify' this with a skeleton ?
+#       Name :      CMakeLists.txt
+#       Purpose :   The runtime : an application, with the library, on the PC using SDL 3.
+#       Date :      11th December 2026
+#       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+#
+# *******************************************************************************************
+# *******************************************************************************************
+#
+#       The runtime replaces the library's low level parts (the hardware : common, display,
+#       usb, sound output and storage) with its own, in source/, and uses the rest of the
+#       library as it is. To add a part that is the same on both, add its include directory
+#       and its sources below.
 #
 cmake_minimum_required(VERSION 3.13)
-project(runtime)
+project(runtime C)
 
-option(SDL_LOCATION "Use a specific location" OFF)
-#
-#       This forces RUNTIME compilation, which stops Pico libraries etc. being
-#       installed.
-#
+if (NOT CMAKE_BUILD_TYPE)                                                           # Optimised, unless asked otherwise
+    set(CMAKE_BUILD_TYPE Release)                                                   # (-DCMAKE_BUILD_TYPE=Debug).
+endif()
+
 add_compile_definitions(RUNTIME)
 add_compile_definitions(DEBUG)
 #
-#       The CDP1802 debugger (library/cpu1802/debugger), as on the board, only if the
-#       application asks for it (CPU_DEBUGGER = 1 in its Makefile). It runs normally
-#       (F6 stops it) ; -debug starts it stopped, in the debugger.
+#       The CPU debugger, as on the board, only if the application asks for it
+#       (CPU_DEBUGGER = 1 in its Makefile). -debug starts it stopped.
 #
-option(CPU_DEBUGGER "Include the CDP1802 debugger" OFF)
+option(CPU_DEBUGGER "Include the CPU debugger" OFF)
 if (CPU_DEBUGGER)
     add_compile_definitions(CPU_DEBUGGER)
 endif()
@@ -33,61 +43,98 @@ if (NOT DEFINED BACKSLASH)
     endif()
 endif()
 add_compile_definitions(BACKSLASH=${BACKSLASH})
-#
-#       Compile options
-#
+
 add_compile_options(-Wall -Wno-unused-variable -Wno-unused-function -Werror -Wno-char-subscripts)
 #
-#       Include directory, one for each module.
+#       Include directories : the runtime's, and each part's.
 #
 include_directories(include)
-set(LIBDIR ${ROOTDIR}/library)
+set(LIBDIR ${ROOTDIR}/components)
 include_directories(${LIBDIR}/include)
-include_directories(${LIBDIR}/common/include)
-include_directories(${LIBDIR}/dvi/include)
-include_directories(${LIBDIR}/usb/include)
-include_directories(${LIBDIR}/psram/include)
-include_directories(${LIBDIR}/keyboard/include)
-include_directories(${LIBDIR}/hid/include)
-include_directories(${LIBDIR}/cpu1802/include)
-include_directories(${LIBDIR}/cpu1802/debugger)
-include_directories(${LIBDIR}/sound/include)
+foreach(part common display usb hid keyboard sound storage roms cpu1802 comx35 network control)
+    include_directories(${LIBDIR}/${part}/include)
+endforeach()
+
+find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
 #
-#       Add the SDL3 stuff
-#
-if(SDL_LOCATION)
-    add_subdirectory(somewhere.sdl3.is EXCLUDE_FROM_ALL)
-else()
-    find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
-endif()
-#
-#       Runtime source.
+#       The runtime, the application, and the parts of the library that are the same on both.
 #
 file(GLOB_RECURSE RUNTIME_SOURCES "source/*.c")
-#
-#       The module/app that one wishes to actually run.
-#
 file(GLOB APP_TOP_SOURCES "${APPDIR}/*.[csS]")
 file(GLOB_RECURSE APP_SOURCES "${APPDIR}/app/*.[csS]")
-file(GLOB_RECURSE APP_LIBRARY "${APPDIR}/library/*.[csS]")
 include_directories(${APPDIR}/include)
-
 #
-#       Libraries out of the bottom interface tier than are required.
+#       An application that needs more than its own directory (as its CMakeLists.txt does on
+#       the board) has a runtime.cmake, which adds them to APP_SOURCES and include_directories.
+#       LIBDIR is the library.
 #
-file(GLOB_RECURSE INPUT_LIB "${LIBDIR}/keyboard/src/*.[csS]" "${LIBDIR}/hid/src/*.[csS]")
-file(GLOB_RECURSE CPU_LIB "${LIBDIR}/cpu1802/src/*.[csS]")
-if (CPU_DEBUGGER)
-    file(GLOB_RECURSE DEBUGGER_LIB "${LIBDIR}/cpu1802/debugger/*.[csS]")
-    list(APPEND CPU_LIB ${DEBUGGER_LIB})
+if (EXISTS ${APPDIR}/runtime.cmake)
+    include(${APPDIR}/runtime.cmake)
 endif()
-file(GLOB_RECURSE SOUND_LIB "${LIBDIR}/sound/src/*.[csS]")
+#
+#       --help : the runtime's options, then the application's, from help.txt in its directory
+#       (if it has one), made into apphelp.h. Changing help.txt runs CMake again.
+#
+get_filename_component(APP_NAME ${APPDIR} NAME)
+set(APP_HELP "")
+if (EXISTS ${APPDIR}/help.txt)
+    file(READ ${APPDIR}/help.txt APP_HELP)
+    string(REPLACE "\\" "\\\\" APP_HELP "${APP_HELP}")
+    string(REPLACE "\"" "\\\"" APP_HELP "${APP_HELP}")
+    string(REPLACE "\n" "\\n\"\n    \"" APP_HELP "${APP_HELP}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${APPDIR}/help.txt)
+endif()
+file(WRITE ${CMAKE_BINARY_DIR}/apphelp.h.new "static const char APP_NAME[] = \"${APP_NAME}\";\nstatic const char APP_HELP[] =\n    \"${APP_HELP}\";\n")
+configure_file(${CMAKE_BINARY_DIR}/apphelp.h.new ${CMAKE_BINARY_DIR}/generated/apphelp.h COPYONLY)
+include_directories(${CMAKE_BINARY_DIR}/generated)
+include_directories(${LIBDIR}/cpu1802/debugger)
 
-add_executable(runtime 
-    ${APP_TOP_SOURCES} ${APP_SOURCES} ${APP_LIBRARY} ${RUNTIME_SOURCES}
-    ${LIBDIR}/dvi/src/dvi_driver.c
-    ${LIBDIR}/usb/src/fileio/changedir.c
-    ${INPUT_LIB} ${CPU_LIB} ${SOUND_LIB} ${MODES_LIB} ${PSRAM_LIB}
-)
+file(GLOB_RECURSE SHARED_LIB
+    "${LIBDIR}/common/src/font.c"
+    "${LIBDIR}/keyboard/src/*.c"
+    "${LIBDIR}/hid/src/*.c"
+    "${LIBDIR}/roms/src/*.c"
+    "${LIBDIR}/cpu1802/src/*.c"
+    "${LIBDIR}/comx35/src/*.c"
+    "${LIBDIR}/network/src/network.c"
+    "${LIBDIR}/control/src/*.c")
+if (CPU_DEBUGGER)
+    file(GLOB debugger_sources "${LIBDIR}/cpu1802/debugger/*.c")
+    list(APPEND SHARED_LIB ${debugger_sources})
+endif()
+list(APPEND SHARED_LIB
+    ${LIBDIR}/display/src/draw.c
+    ${LIBDIR}/sound/src/beep.c
+    ${LIBDIR}/sound/src/sample.c
+    ${LIBDIR}/storage/src/fileio/changedir.c)
 
-target_link_libraries(runtime PRIVATE SDL3::SDL3 m)
+#
+#       The library parts are a static library, as they are on the board : an application
+#       gets only the parts it uses (the tests have no machine).
+#
+add_library(shared STATIC ${SHARED_LIB})
+#
+#       commit.h (BUILD_COMMIT, the git commit), written at every build : see commit.cmake.
+#
+set(COMMIT_HEADER ${CMAKE_BINARY_DIR}/generated/commit.h)
+set(COMMIT_COMMAND ${CMAKE_COMMAND} -DSOURCE=${ROOTDIR}/.. -DOUTPUT=${COMMIT_HEADER}
+                   -P ${ROOTDIR}/environment/commit.cmake)
+execute_process(COMMAND ${COMMIT_COMMAND})
+add_custom_target(build_commit ALL COMMAND ${COMMIT_COMMAND} BYPRODUCTS ${COMMIT_HEADER})
+add_dependencies(shared build_commit)
+target_link_libraries(shared PRIVATE SDL3::SDL3)
+add_executable(runtime ${APP_TOP_SOURCES} ${APP_SOURCES} ${RUNTIME_SOURCES})
+target_link_libraries(runtime PRIVATE shared SDL3::SDL3 m)
+#
+#       http:// and https:// need libcurl. Without it the rest still works.
+#
+find_package(CURL)
+if (CURL_FOUND)
+    target_compile_definitions(runtime PRIVATE HAVE_CURL)
+    target_link_libraries(runtime PRIVATE CURL::libcurl)
+else()
+    message(STATUS "libcurl isn't here, so http:// and https:// won't work")
+endif()
+if (WIN32)
+    target_link_libraries(runtime PRIVATE ws2_32)                                   # -control's TCP port
+endif()

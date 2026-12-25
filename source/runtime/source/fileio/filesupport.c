@@ -4,19 +4,19 @@
 //      Name :      filesupport.c
 //      Purpose :   File I/O Support routines
 //      Date :      4th December 2026
-//      Author :    Paul Robson (paul@robsons.org.uk)
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
 // *******************************************************************************************
 // *******************************************************************************************
 
-#include "usb_module.h"
-#include "usb_module_local.h"
+#include "runtime.h"
 #include "sys/stat.h"
 #include "errno.h"
 #include "dirent.h"
-#include <SDL3/SDL.h>
+#include <ctype.h>
+#include <strings.h>
 
-#define MAXFILESDIRS    (8)                                                         // Max # of files/directories open.
+#define MAXFILESDIRS    (14)                                                        // Max # of files/directories open.
 
 //
 //      Each represents a file or directory.
@@ -68,7 +68,17 @@ int32_t FSMapErrorCode(void) {
         case 0:
             e = 0;break;
         case ENOENT:
+        case ENOTDIR:
             e = FSERR_EXIST;break;
+        case EEXIST:
+            e = FSERR_FOUND;break;
+        case EISDIR:
+        case EACCES:
+        case EPERM:
+        case ENOTEMPTY:
+            e = FSERR_DENIED;break;
+        case EROFS:
+            e = FSERR_PROTECTED;break;
         default:
             e = FSERR_SYSTEM;break;
     }
@@ -76,94 +86,147 @@ int32_t FSMapErrorCode(void) {
 }
 
 /**
- * @brief      Is there a directory at this path ?
+ * @brief      The storage (the board's SD card) is a directory on the PC : the current
+ *             directory, unless -storage gives another.
  */
-static bool FSIsDirectory(const char *path) {
-    struct stat st;
-    return stat(path,&st) == 0 && S_ISDIR(st.st_mode);
+const char *storageDirectory = ".";
+
+/**
+ * @brief      Is a character allowed in an 8.3 name ?
+ */
+static bool _IsShortCharacter(char c) {
+    return isalnum((unsigned char)c) || strchr("!#$%&'()-@^_`{}~",c) != NULL;
 }
 
 /**
- * @brief      Find the storage directory, the first time it is needed, so the program
- *             can be run from anywhere :
- *
- *             1) storage, or software, in the current directory (make run runs it from
- *                source/runtime, where storage links to software ; or the project root).
- *             2) Next to the program, or in the directories above it : storage, software,
- *                or runtime/storage (so build/comx35 finds software, and
- *                source/apps/comx35/build/emulator/runtime finds source/runtime/storage).
- *             3) Otherwise storage in the current directory, as before.
- *
- * @return     The directory, ending in a separator (or empty for the current one).
+ * @brief      Is a name an 8.3 one already ?
  */
-static const char *FSStorageDirectory(void) {
-    static char storage[1024];
-    static bool found = false;
-    if (found) return storage;
-    found = true;
-    static const char *names[] = { "storage","software","runtime/storage",NULL };
-    for (int i = 0;i < 2;i++) {                                                     // The current directory
-        if (FSIsDirectory(names[i])) {
-            snprintf(storage,sizeof(storage),"%s/",names[i]);
-            printf("Storage : %s\n",storage);
-            return storage;
-        }
-    }
-    const char *base = SDL_GetBasePath();                                           // Where the program is, and above.
-    if (base != NULL) {
-        char up[512] = "";
-        for (int level = 0;level < 6;level++) {
-            for (int i = 0;names[i] != NULL;i++) {
-                snprintf(storage,sizeof(storage),"%s%s%s",base,up,names[i]);
-                if (FSIsDirectory(storage)) {
-                    strncat(storage,"/",sizeof(storage)-strlen(storage)-1);
-                    printf("Storage : %s\n",storage);
-                    return storage;
-                }
-            }
-            strncat(up,"../",sizeof(up)-strlen(up)-1);
-        }
-    }
-    strcpy(storage,"storage/");                                                     // Not found : as it always was.
-    return storage;
+static bool _IsShort(const char *name) {
+    const char *dot = strrchr(name,'.');
+    int base = (dot != NULL) ? dot - name : (int)strlen(name),ext = (dot != NULL) ? (int)strlen(dot + 1) : 0;
+    if (base < 1 || base > 8 || ext > 3 || (dot != NULL && ext == 0)) return false;
+    for (const char *p = name;*p != '\0';p++) if (p != dot && !_IsShortCharacter(*p)) return false;
+    return true;
 }
 
 /**
- * @brief      Preprocess a file or directory name
+ * @brief      The parts of a long name's 8.3 name, before its number : LONGNA and TXT.
+ */
+static void _ShortParts(const char *name,char *base,char *ext) {
+    const char *dot = strrchr(name,'.');
+    int b = 0,e = 0;
+    for (const char *p = name;*p != '\0' && (dot == NULL || p < dot) && b < 6;p++) {
+        if (*p != ' ' && *p != '.') base[b++] = _IsShortCharacter(*p) ? toupper((unsigned char)*p) : '_';
+    }
+    for (const char *p = (dot != NULL) ? dot + 1 : "";*p != '\0' && e < 3;p++) {
+        if (*p != ' ') ext[e++] = _IsShortCharacter(*p) ? toupper((unsigned char)*p) : '_';
+    }
+    base[b] = ext[e] = '\0';
+}
+
+/**
+ * @brief      Make up an 8.3 name for a file, as FAT has : the PC doesn't. Those the same are
+ *             numbered in the order they are in the directory.
+ *
+ * @param[in]  directory  Its directory, on the PC
+ * @param[in]  name       Its name
+ * @param      shortName  FS_SHORTNAMESIZE + 1 characters
+ */
+void FSMakeShortName(const char *directory,const char *name,char *shortName) {
+    char base[7],ext[4],base2[7],ext2[4];
+    int number = 1;
+    if (_IsShort(name)) { strcpy(shortName,name);return; }
+    _ShortParts(name,base,ext);
+    DIR *d = opendir(directory);
+    struct dirent *entry;
+    while (d != NULL && (entry = readdir(d)) != NULL && strcmp(entry->d_name,name) != 0) {
+        if (_IsShort(entry->d_name) || strspn(entry->d_name,".") == strlen(entry->d_name)) continue;
+        _ShortParts(entry->d_name,base2,ext2);
+        if (strcmp(base,base2) == 0 && strcmp(ext,ext2) == 0) number++;
+    }
+    if (d != NULL) closedir(d);
+    int room = 8 - ((number > 999) ? 5 : (number > 99) ? 4 : (number > 9) ? 3 : 2);
+    snprintf(shortName,FS_SHORTNAMESIZE + 1,"%.*s~%d%s%s",room,base,number % 10000,ext[0] ? "." : "",ext);
+}
+
+/**
+ * @brief      Find a file in a directory, in any case, or by its 8.3 name, as FAT does.
+ *
+ * @param[in]  directory  The directory, on the PC
+ * @param[in]  name       The name wanted
+ * @param      found      Its real name, FS_MAXFILENAMESIZE + 1 characters
+ *
+ * @return     true if it is there.
+ */
+static bool _FindName(const char *directory,const char *name,char *found) {
+    DIR *d = opendir(directory);
+    struct dirent *entry;
+    bool ok = false;
+    while (d != NULL && !ok && (entry = readdir(d)) != NULL) {
+        if (strlen(entry->d_name) > FS_MAXFILENAMESIZE) continue;
+        ok = strcasecmp(entry->d_name,name) == 0;
+        if (!ok && strchr(name,'~') != NULL && !_IsShort(entry->d_name)) {
+            char shortName[FS_SHORTNAMESIZE + 1];
+            FSMakeShortName(directory,entry->d_name,shortName);
+            ok = strcasecmp(shortName,name) == 0;
+        }
+        if (ok) strcpy(found,entry->d_name);
+    }
+    if (d != NULL) closedir(d);
+    return ok;
+}
+
+/**
+ * @brief      Preprocess a file or directory name. Names are in the storage directory, and
+ *             can have directories in them (games/chess.bas). They can't leave it. As the
+ *             board's FAT does, they match in any case.
  *
  * @param      pFileName  pointer to the file name string.
+ * @param[in]  isNew      true to leave the last part as it is given : it will be created.
  *
- * @return     true if valid, false if too long.
+ * @return     true if valid, false if too long, or it has .. in it.
  */
-
-bool FSProcessFileName(char **pFileName) {
-    static char buffer[512];
-    char *p;
+static bool _ProcessName(char **pFileName,bool isNew) {
+    static char buffer[600];
+    struct stat info;
+    char part[FS_MAXFILENAMESIZE + 1],found[FS_MAXFILENAMESIZE + 1];
     char *name = FSCDMapCurrentName(*pFileName);                                    // Make it absolute.
     if (name == NULL) return false;                                                 // Too long.
-    if (snprintf(buffer,sizeof(buffer),"%s%s",FSStorageDirectory(),name) >= (int)sizeof(buffer))  // Prefix with storage directory
-        return false;                                                               // Too long.
-    while (p = strstr(buffer,"//"),p != NULL) {                                     // Remove any double slashes. Don't think Linux minds
-        memmove(p,p+1,strlen(p+1)+1);                                               // but Windows uses it as a server marker ?
-                                                                                    // (memmove : strcpy must not overlap.)
+    int length = snprintf(buffer,sizeof(buffer),"%s",storageDirectory);
+    if (length >= (int)sizeof(buffer)) return false;
+    while (*name != '\0') {
+        size_t size = strcspn(name,"/");
+        if (size > FS_MAXFILENAMESIZE) return false;
+        memcpy(part,name,size);part[size] = '\0';
+        name += size;name += strspn(name,"/");
+        if (size == 0 || strcmp(part,".") == 0) continue;
+        if (strcmp(part,"..") == 0 || strchr(part,'\\') != NULL) return false;
+        #ifdef _WIN32
+        if (strchr(part,':') != NULL) return false;
+        #endif
+        if (length + size + 2 > sizeof(buffer)) return false;
+        sprintf(buffer + length,"/%s",part);
+        if (stat(buffer,&info) != 0 && !(isNew && *name == '\0')) {                 // Not there, so look for it.
+            buffer[length] = '\0';
+            if (!_FindName(buffer,part,found)) strcpy(found,part);
+            if (length + strlen(found) + 2 > sizeof(buffer)) return false;
+            sprintf(buffer + length,"/%s",found);
+        }
+        length = strlen(buffer);
     }
-    #if BACKSLASH==1                                                                // Make windows slashes correct. 
-    p = buffer;
-    while (*p != '\0') {
-        if (*p == '/') *p = '\\';
-        p++;
-    }
-    #endif
     *pFileName = buffer;
     return true;
 }
+
+bool FSProcessFileName(char **pFileName) { return _ProcessName(pFileName,false); }
+bool FSProcessNewName(char **pFileName) { return _ProcessName(pFileName,true); }
 
 /**
  * @brief      Allocate a record to be used to hold a file or directory object
  *
  * @param[in]  isDirectory  true for directory, false for file
  *
- * @return     handle of the record to used or -1 if none available.
+ * @return     handle of the record to used or an error if none available.
  */
 int32_t FSAllocateRecord(bool isDirectory) {
     for (int32_t i = 0;i < MAXFILESDIRS;i++) {
@@ -172,7 +235,7 @@ int32_t FSAllocateRecord(bool isDirectory) {
             return i;
         }
     }
-    return -1;
+    return FSERR_TOOMANY;
 }
 
 /**
@@ -182,4 +245,24 @@ int32_t FSAllocateRecord(bool isDirectory) {
  */
 void FSFreeRecord(int32_t handle) {
     fsObject[handle].type = Unused;
+}
+
+/**
+ * @brief      Start the storage : in the runtime, the storage directory the runtime is run
+ *             from (source/runtime/storage).
+ */
+void STGInitialise(void) {
+    static bool isInitialised = false;
+    if (isInitialised) return;
+    isInitialised = true;
+    FSInitialise();
+}
+
+/**
+ * @brief      The storage directory is always there.
+ *
+ * @return     true
+ */
+bool STGIsAvailable(void) {
+    return true;
 }

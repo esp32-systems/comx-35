@@ -4,7 +4,7 @@
 //      Name :      common.c
 //      Purpose :   Common code
 //      Date :      4th December 2026
-//      Author :    Paul Robson (paul@robsons.org.uk)
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 //
 // *******************************************************************************************
 // *******************************************************************************************
@@ -29,6 +29,15 @@ void COMInitialise(void) {
  */
 uint32_t COMClock(void) {
     return (uint32_t)SDL_GetTicks();                                                // SDL3 returns 64 bits.
+}
+
+/**
+ * @brief      Get elapsed time since start, in microseconds
+ *
+ * @return     time in 1MHz ticks
+ */
+uint64_t COMClockMicroseconds(void) {
+    return SDL_GetTicksNS() / 1000;
 }
 
 /**
@@ -65,6 +74,13 @@ void COMUpdate(void) {
 }
 
 /**
+ * @brief      The tasks' times : the runtime has none.
+ */
+int COMGetTaskTimes(COMTASKTIME *times,int max) {
+    return 0;
+}
+
+/**
  * @brief      Print string on debug log.
  *
  * @param      format     Format string
@@ -86,7 +102,6 @@ void COMPrint(char *format,...) {
  */
 void COMWrite(char *s) {
     fputs(s,stdout);                                                                // Not printf : a % in the text would be a format.
-    fflush(stdout);                                                                 // Seen at once, even if killed.
 }
 
 /**
@@ -110,7 +125,7 @@ void COMError(char *msg,int line,char *fileName) {
  * @return     Free bytes of memory.
  */
 uint32_t COMGetFreeSystemMemory(void) {
-    return 387020;
+    return 576000;                                                                  // About what the board has.
 }
 
 /**
@@ -120,5 +135,29 @@ uint32_t COMGetFreeSystemMemory(void) {
  */
 char *COMPlatformName(void) {
     return "Runtime";
+}
+
+static int argumentCount = 0;
+static char **arguments = NULL;
+
+/**
+ * @brief      Keep the command line, for the application.
+ */
+void SYSSetArguments(int argc,char *argv[]) {
+    argumentCount = argc - 1;arguments = argv + 1;
+}
+
+/**
+ * @return     The number of command line arguments (after the program's name).
+ */
+int COMArgumentCount(void) {
+    return argumentCount;
+}
+
+/**
+ * @return     Argument n (0 is the first after the program's name), or NULL.
+ */
+char *COMArgument(int n) {
+    return (n >= 0 && n < argumentCount) ? arguments[n] : NULL;
 }
 
