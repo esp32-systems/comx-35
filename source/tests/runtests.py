@@ -215,7 +215,7 @@ def TestPrograms(r):
         r.lines.append("SKIP programs : there are none in disks")
         return
     with tempfile.TemporaryDirectory() as tmp:
-        os.symlink(DISKS,os.path.join(tmp,"comx35"))
+        os.symlink(DISKS,os.path.join(Storage(tmp),"comx35"))
         def One(name):
             with open(os.path.join(DISKS,name),"rb") as f: head = f.read(5)
             if head[1:] != b"COMX" or head[0] not in (1,2): return None
