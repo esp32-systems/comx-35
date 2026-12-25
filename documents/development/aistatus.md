@@ -23,6 +23,7 @@ It follows the reference design, `/aux/systems/common/reference.md`.
 ## Working rules
 
 - **The board is shared.** Use it only when the owner says so for that time, and as `/aux/systems/board.md` says. `make compile` is always all right.
+- **Commit at the end of each stage, and push it.** It is https://github.com/esp32-systems/comx-35. GitHub builds each push, and makes the releases : `github.md`, which says what to check first.
 - Build for the PC and the board, and run `tests.md`, before each commit.
 - Change a document in the same commit as what it describes. Take things out of `todo.md` when they are done.
 - No code is copied from MAME or Emma 02.
