@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 25th December 2026 : version 1.0
+
+- **Version 1.0 is released.**
+
 ## 25th December 2026 : the reference design, and the ESP32-P4-PC
 
 It was for the Olimex RP2350PC. It is now for the ESP32-P4-PC, and follows `common/reference.md`. No program's memory changed (`../validation.md`).
