@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 26th December 2026 : since version 1.0
+## 26th December 2026 : version 1.1
 
 - **The board's green LED flashes while something loads.**
 - **Space, and the joystick's fire, give the code that games look for** (`$5F`), so Space Invaders can be shot in.
