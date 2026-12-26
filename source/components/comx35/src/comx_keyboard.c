@@ -36,7 +36,7 @@
 #define RAW_LEFT        (0x84)
 #define RAW_DOWN        (0x85)
 #define RAW_DEL         (0x86)
-#define RAW_SPACE       (0x7F)                                                      // (No SHIFT)
+#define RAW_SPACE       (0x5F)                                                      // ($7F is a space to BASIC too, but games look for this)
 #define MAX_HELD        (8)
 #define TYPE_SIZE       (4096)
 #define PATIENCE        (100)                                                       // Frames before typing gives up on a key being taken
@@ -69,6 +69,7 @@ void KBCReset(void) {
     }
     rawCode['\r'] = rawCode['\n'] = RAW_CR;
     rawCode[0x1B] = RAW_ESC;
+    rawCode[' '] = RAW_SPACE;
     current = -1;latched = 0;dataAvailable = false;
     typeLength = typePosition = 0;typeState = TYPE_NEXT;typeTimer = 0;
 }
