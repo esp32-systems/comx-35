@@ -38,7 +38,7 @@ uint32_t comxResets = 0;
 uint64_t comxTimeCPU,comxTimeVideo,comxTimeOther;
 uint64_t comxCycles;
 
-static bool starting;                                                               // The start up : no interrupts, and EF2 is NTSC
+bool comxStarting;                                                                  // The start up : no interrupts or refresh, and EF2 is NTSC
 static uint64_t halfCycles;                                                         // The time the lines have got to, in half machine cycles
 static int line;                                                                    // Being scanned
 static uint32_t frames;
@@ -60,7 +60,7 @@ void COMXReset(void) {
     COMXSoundReset();
     KBCReset();
     TRAPReset();
-    starting = true;halfCycles = 0;
+    comxStarting = true;halfCycles = 0;
     CPUSetInterrupt(false);
     cpu1802.ef = 0;
     CPUReset();
@@ -132,10 +132,10 @@ uint16_t COMXGetVISRegister(int port) { return vis.last[port & 7]; }
 /**
  * @brief      Q has changed : going high ends the start up.
  */
-void MACSetQ(bool q) { if (q) starting = false; }
+void MACSetQ(bool q) { if (q) comxStarting = false; }
 
 void MACUpdateFlags(void) {
-    CPUSetEF(CPU_EF2,starting ? comxNTSC : KBCRepeat());
+    CPUSetEF(CPU_EF2,comxStarting ? comxNTSC : KBCRepeat());
     CPUSetEF(CPU_EF3,KBCDataAvailable());
 }
 
@@ -191,7 +191,7 @@ void COMXRunFrame(bool draw) {
     MACUpdateFlags();
     for (line = 0;line < lines;line++) {
         CPUSetEF(CPU_EF1,line >= first - 1 && line < end);                          // PREDISPLAY
-        if (line == end && !starting) CPUSetInterrupt(true);                        // Its end : the interrupt
+        if (line == end && !comxStarting) CPUSetInterrupt(true);                        // Its end : the interrupt
         const uint64_t a = COMClockMicroseconds();
         VISDrawLine(line);
         const uint64_t b = COMClockMicroseconds();

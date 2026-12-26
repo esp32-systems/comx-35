@@ -33,6 +33,7 @@ typedef struct _CPU1802State {
     bool ie;                                                                        // Interrupt enable
     bool q;                                                                         // The Q output
     bool idle;                                                                      // Waiting after IDL, for an interrupt.
+    uint8_t refreshCount;                                                           // Execute cycles since a refresh (CPU_REFRESH)
     uint8_t ef;                                                                     // EF1-EF4 asserted, bits 0-3 (B1 tests bit 0)
     volatile bool interrupt;                                                        // The INT line asserted.
     uint64_t totalCycles;                                                           // Machine cycles (8 clocks) run since the reset,

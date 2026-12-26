@@ -10,7 +10,6 @@ What isn't emulated, or isn't exactly.
 
 ## The machine
 
-- **Refreshing the memory** takes a little of the CPU's time on a COMX. It doesn't here, so it is a few percent faster.
 - **The picture is made a line at a time**, so a program that changes the colours in the middle of a line isn't shown as it would be.
 - **The CPU can use the video memory at any time.** On a COMX it has to wait until the display is off.
 - **The CPU can read the page memory.** The data sheet suggests that it can't.

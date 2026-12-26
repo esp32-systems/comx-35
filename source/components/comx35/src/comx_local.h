@@ -41,6 +41,7 @@ typedef struct {
 
 extern VISSTATE vis;
 extern bool comxNTSC;
+extern bool comxStarting;                                                           // The start up : no interrupts or refresh
 
 #define DOTS_PER_LINE       (360)                                                   // Of the dot clock. A machine cycle is 16 of them.
 #define DOT_CLOCK           (comxNTSC ? 5670000 : 5626000)

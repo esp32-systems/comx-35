@@ -26,6 +26,9 @@ static int lastPort,lastData,lastAddress;
 #define CPU_INPUT(p)            (0xA0 | (p))
 #define CPU_OUTPUT(p,d,a)       { lastPort = (p);lastData = (d);lastAddress = (a); }
 
+static bool refresh = false;
+#define CPU_REFRESH()           (refresh)
+
 #include "cpu1802_module.h"
 #include "cpu_execute.h"
 #define m memory
@@ -186,8 +189,29 @@ static void _Control(void) {
     _Check("interrupt, with IE off",0xC4,cpu1802.p,3);CPUSetInterrupt(false);
 }
 
+//
+//      Memory refreshed by DMA OUT, at every second execute cycle.
+//
+static void _Refresh(void) {
+    refresh = true;
+    _Set(0x12,0x12,0x12);cpu1802.r[0] = 0xFFFF;cpu1802.refreshCount = 0;
+    _Check("refresh : none after one",0x12,_Cycles(),2);_Check("refresh : R0",0x12,cpu1802.r[0],0xFFFF);
+    _Check("refresh : after two",0x12,_Cycles(),3);_Check("refresh : R0 wraps",0x12,cpu1802.r[0],0);
+    _Set(0xC4,0,0);cpu1802.r[0] = 5;cpu1802.refreshCount = 0;
+    _Check("refresh : NOP has two",0xC4,_Cycles(),4);_Check("refresh : NOP's R0",0xC4,cpu1802.r[0],6);
+    for (int i = 0;i < 2;i++) {
+        _Set(0x00,0x12,0);cpu1802.r[0] = 5;cpu1802.refreshCount = i;
+        const int cycles = _Cycles() + (cpu1802.idle ? _Cycles() : 0);              // A step of only the wait, or the refresh with it
+        _Check("refresh : ends an IDL",0x00,cpu1802.idle,0);_Check("refresh : IDL's R0",0x00,cpu1802.r[0],6);
+        _Check("refresh : IDL's time",0x00,cycles,i ? 3 : 4);
+    }
+    memset(m,0x12,0x1000);CPUReset();cpu1802.p = 3;cpu1802.r[3] = 0;cpu1802.r[0] = 0;cpu1802.refreshCount = 0;
+    CPURun(5000);_Check("refresh : a fifth of the time",0x12,cpu1802.r[0],1000);_Check("refresh : instructions run",0x12,cpu1802.r[3],2000);
+    refresh = false;
+}
+
 int main(void) {
-    _Arithmetic();_Logic();_Registers();_Branches();_Control();
+    _Arithmetic();_Logic();_Registers();_Branches();_Control();_Refresh();
     printf("%d checks, %d failed\n",checks,failures);
     return failures != 0;
 }

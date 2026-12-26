@@ -20,5 +20,6 @@
 #define CPU_OUTPUT(p,d,a)       MACOutput(p,d,a)
 #define CPU_SETQ(q)             MACSetQ(q)
 #define CPU_TRAP(pc)            (trapPages[(pc) >> 8] && TRAPCheck(pc))             // PLOAD etc. in the ROM
+#define CPU_REFRESH()           (!comxStarting)                                     // The memory's, by DMA
 
 #include "cpu_execute.h"

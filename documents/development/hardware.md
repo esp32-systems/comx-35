@@ -42,6 +42,12 @@
 
 A line is 360 dot clocks, which is 22.5 machine cycles.
 
+### Refreshing the memory
+
+The 32K is dynamic, and is refreshed by DMA OUT (Technical Manual, section 11). U20 counts the CPU's execute cycles, and asks at every second one. Its pins, in the manual, are those of a 4013 : one half divides by two, the other asks until the CPU answers. MAME does the same. Each takes a machine cycle, and adds 1 to R0. It starts with the first pulse on Q, when the start up has finished with R0 as its program counter.
+
+An instruction of two cycles has one execute cycle, so it is one cycle in five. All 128 rows take about 1.8ms, and such memory allows 2ms. A BASIC loop takes 1.26 times as long as without it.
+
 | | PAL | NTSC |
 | --- | --- | --- |
 | The dot clock | 5.626MHz | 5.67MHz |

@@ -4,6 +4,7 @@ Newest first.
 
 ## 26th December 2026 : version 1.1
 
+- **It runs at a COMX's speed.** A COMX refreshes its memory by DMA, which takes one machine cycle in about five. That wasn't here, so programs ran about 25% too fast. R0 counts the refreshes, as it should : some programs use it as a random number.
 - **The board's green LED flashes while something loads.**
 - **Space, and the joystick's fire, give the code that games look for** (`$5F`), so Space Invaders can be shot in.
 - **The menu doesn't flash** as the selection moves : only the rows that changed are drawn.

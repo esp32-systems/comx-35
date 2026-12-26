@@ -29,10 +29,13 @@
 //                                  done something instead, such as changed the PC), the
 //                                  instruction is not run, and it is checked again. For
 //                                  traps in a ROM ; keep it quick.
+//          CPU_REFRESH()           Whether something outside asks for a DMA OUT at every second
+//                                  execute cycle, to refresh dynamic memory. Defaults to false.
+//                                  Each takes a cycle, adds 1 to R0, and ends an IDL.
 //
 //      This defines CPUReset(), CPURun() and CPUStep(), declared in cpu1802_module.h, which any
 //      file can call. Cycles are machine cycles (8 clocks) : 2 an instruction, 3 for the
-//      long branches and skips ($Cx), 1 to take an interrupt. DMA is not emulated.
+//      long branches and skips ($Cx), 1 to take an interrupt. DMA is only emulated as above.
 //
 // *******************************************************************************************
 // *******************************************************************************************
@@ -64,6 +67,9 @@
 #endif
 #ifndef CPU_TRAP
 #define CPU_TRAP(pc)        (false)
+#endif
+#ifndef CPU_REFRESH
+#define CPU_REFRESH()       (false)
 #endif
 
 /**
@@ -101,6 +107,12 @@ static void KEEPINRAM(_Execute)(int cycles) {
             s->idle = false;
             CPU_ACKNOWLEDGE();
             done += 1;
+            continue;
+        }
+        if (s->idle && CPU_REFRESH()) {                                             // IDL : more execute cycles, until the
+            const int wait = s->refreshCount ? 1 : 2;                               // next refresh, which ends it.
+            s->idleCycles += wait;done += wait + 1;
+            s->refreshCount = 0;s->r[0]++;s->idle = false;
             continue;
         }
         if (s->idle) {                                                              // IDL : wait (for an interrupt).
@@ -244,6 +256,10 @@ static void KEEPINRAM(_Execute)(int cycles) {
                 }
                 break;
             }
+        }
+        if (CPU_REFRESH()) {                                                        // Long branches have two execute cycles.
+            s->refreshCount += ((op >> 4) == 0xC) ? 2 : 1;
+            if (s->refreshCount >= 2) { s->refreshCount -= 2;s->r[0]++;done++;s->idle = false; }
         }
     }
     s->totalCycles += done;
