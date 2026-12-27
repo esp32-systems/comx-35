@@ -2,6 +2,12 @@
 
 Newest first.
 
+## Not released yet
+
+- **`control.py` is the same in every one of these emulators.** What is only for this one is in `machine.py`, beside it. All the commands are in `documents/control.md`. Some have changed : `joy up 10` is `joy up:10`, `load <file>`, for one on the storage, is `start`, `run` takes its frames in decimal. It can `try` a file from the PC, and `shot` takes PNG or PPM.
+- **The debugger's keys are the same in every one of these emulators.** Up and Down move its memory, and Escape runs it. They are all in `documents/usage.md`.
+- **The debugger's cycles are those since the frame began**, in decimal.
+
 ## 26th December 2026 : version 1.1
 
 - **It runs at a COMX's speed.** A COMX refreshes its memory by DMA, which takes one machine cycle in about five. That wasn't here, so programs ran about 25% too fast. R0 counts the refreshes, as it should : some programs use it as a random number.

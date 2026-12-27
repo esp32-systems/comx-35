@@ -100,34 +100,22 @@ The ROM calls with `SEP R4` and an address, shown as `CALL`, returns with `SEP R
 
 | Key | |
 | --- | --- |
-| F5, Scroll Lock | Run (until Scroll Lock or a breakpoint) |
+| F5, Escape, Scroll Lock | Run (until Scroll Lock or a breakpoint) |
 | F7 | Step one instruction |
 | F8 | Step over a call |
 | F9 | Set a breakpoint at the code address |
 | F2 | Code address back to PC |
 | F1 | Reset |
 | 0-9, A-F | Type a code address ; with SHIFT or CTRL, the memory address |
+| Up, Down | The memory, a screenful back or on |
 | TAB (held) | Show the COMX's display |
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator, on the board over its USB-C cable or on the PC (`-r`, with the emulator started with `-control`). Run it alone for all the commands.
-
-| Command | |
-| --- | --- |
-| `ls`, `get`, `put`, `rm`, `mv`, `mkdir` | Files on the SD card |
-| `roms` | Put the ROM on the SD card |
-| `load <file>` | Start again, load a program and run it. `norun` after it only loads it |
-| `television [pal\|ntsc]` | Show which it is, or change it |
-| `type <text>`, `ready`, `screen` | Type, wait for BASIC, and read the screen |
-| `key <keys>`, `joy <buttons>` | Press keys, or hold the joystick |
-| `menu`, `shot [file]` | What the menu shows ; save the display, as a PNG file |
-| `reset`, `pause`, `resume`, `run <frames>`, `speed [n]` | |
-| `regs`, `peek`, `poke`, `memory`, `vis` | The registers, memory, and the video and sound chips |
-| `bench`, `cores` | How fast it goes, and what each core is doing |
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
-python3 source/scripts/control.py put game.comx comx35/
-python3 source/scripts/control.py load /comx35/game.comx
-python3 source/scripts/control.py type 'PRINT 6*7\n'
+control.py try game.comx        copy a program to the SD card, and run it
+control.py type 'PRINT 6*7\n'   type
+control.py shot                 save the display, as shot.png
 ```

@@ -182,6 +182,9 @@ static bool _RunTo(uint64_t until) {
  * @param[in]  draw  Whether to draw it
  */
 void COMXRunFrame(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     const uint64_t start = COMClockMicroseconds();
     uint64_t video = 0,cpu = 0;
     const int lines = TOTAL_LINES,first = FIRST_LINE,end = first + DISPLAY_LINES;
