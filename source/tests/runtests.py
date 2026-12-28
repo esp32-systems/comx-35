@@ -43,8 +43,9 @@ class Results:
         self.failures += 0 if ok else 1
 
 def Storage(directory):                                                         # It has the ROM in it
-    if not os.path.exists(os.path.join(directory,"roms")):
-        os.symlink(ROMS,os.path.join(directory,"roms"))
+    if not os.path.exists(os.path.join(directory,"comx-35","system")):
+        os.makedirs(os.path.join(directory,"comx-35"),exist_ok = True)
+        os.symlink(os.path.join(ROMS,"comx-35"),os.path.join(directory,"comx-35","system"))
     return directory
 
 class Machine:                                                                  # What -dump saved
@@ -120,7 +121,7 @@ def TestDisplay(r):
 def TestStorage(r):
     with tempfile.TemporaryDirectory() as tmp:
         m = Run(tmp,900,"-type","10 PRINT \"ONE\"+\"TWO\"\\n20 A(3)=7\\nPSAVE \"PROG\"\\nNEW\\nPLOAD \"prog\"\\nRUN\\n")
-        name = os.path.join(tmp,"PROG.comx")
+        name = os.path.join(tmp,"comx-35","PROG.comx")                                 # (Its own directory is there.)
         r.Check("PSAVE makes a .comx",os.path.exists(name),m.Text())
         if not os.path.exists(name): return
         with open(name,"rb") as f: data = f.read()
@@ -136,14 +137,14 @@ def TestStorage(r):
         m = Run(tmp,400,"-load","code","-run")
         r.Check("type 1 is loaded and called",m.chars[0x410:0x419] == b"\x3F" * 9)
         m = Run(tmp,900,"-type","DIM A(5)\\nA(3)=1234\\nDSAVE \"DATA\"\\nA(3)=1\\nDLOAD \"DATA\"\\nPRINT A(3)\\n")
-        r.Check("DSAVE makes a .comx",os.path.exists(os.path.join(tmp,"DATA.comx")),m.Text())
+        r.Check("DSAVE makes a .comx",os.path.exists(os.path.join(tmp,"comx-35","DATA.comx")),m.Text())
         r.Check("DLOAD brings the arrays back","1234" in m.Rows(),m.Text())
         m = Run(tmp,900,"-type","PLOAD \"NOTHERE\"\\nDLOAD \"PROG\"\\n")
         r.Check("PLOAD of nothing : error 57","57" in m.Text(),m.Text())
         r.Check("DLOAD of a program : error 58","58" in m.Text(),m.Text())
-        os.mkdir(os.path.join(tmp,"comx-35"));os.rename(name,os.path.join(tmp,"comx-35","Another One.COMX"))
+        os.makedirs(os.path.join(tmp,"comx-35"),exist_ok = True);os.rename(name,os.path.join(tmp,"comx-35","Another One.COMX"))
         m = Run(tmp,900,"-type","PLOAD \"another one\"\\nLIST\\n")
-        r.Check("PLOAD looks in the comx35 folder","ONE" in m.Text().split("LIST")[-1],m.Text())
+        r.Check("PLOAD looks in the comx-35 folder","ONE" in m.Text().split("LIST")[-1],m.Text())
 
 def Pitch(name):                                                                # Hz, from the rising edges of the loudest second
     with wave.open(name) as w:
@@ -201,7 +202,7 @@ def TestControl(r):
             Control("resume")
             r.Check("control : television ntsc",Control("television","ntsc").strip() == "ntsc")
             with open(os.path.join(tmp,"local.comx"),"wb") as f: f.write(Comx(1,[0x5000,0x5000 + len(BOX),0x5000],BOX))
-            Control("mkdir","comx-35");Control("put",os.path.join(tmp,"local.comx"),"comx-35/")
+            Control("put",os.path.join(tmp,"local.comx"),"comx-35/")
             Control("start","comx-35/local.comx");time.sleep(1);Control("ready")
             r.Check("control : start",Control("peek","real","20410","9").split()[1:10] == ["3F"] * 9,Control("peek","real","20410","9"))
         except subprocess.CalledProcessError as e:
@@ -215,7 +216,8 @@ def TestPrograms(r):
         r.lines.append("SKIP programs : there are none in disks")
         return
     with tempfile.TemporaryDirectory() as tmp:
-        os.symlink(DISKS,os.path.join(Storage(tmp),"comx-35"))
+        Storage(tmp)
+        for name in names: os.symlink(os.path.join(DISKS,name),os.path.join(tmp,"comx-35",name))
         def One(name):
             with open(os.path.join(DISKS,name),"rb") as f: head = f.read(5)
             if head[1:] != b"COMX" or head[0] not in (1,2): return None

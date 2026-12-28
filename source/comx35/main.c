@@ -25,7 +25,7 @@
 #include "cpu_debugger.h"
 #endif
 
-static ROMFILE romFiles[] = {                                                       // In /roms/comx-35
+static ROMFILE romFiles[] = {                                                       // In /comx-35/system
     { "comx35.rom",COMX_ROM_SIZE,NULL },
     { NULL,0,NULL }
 };
