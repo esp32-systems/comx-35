@@ -2,7 +2,7 @@
 
 Newest first.
 
-## Not released yet
+## 28th December 2026 : version 1.3
 
 - **On the SD card, everything is in `/comx-35`** : the ROMs in `/comx-35/system`, which were in `/roms`. It was `/comx35` for the rest. Move yours, or it won't find them.
 
