@@ -25,7 +25,7 @@
 #include "cpu_debugger.h"
 #endif
 
-static ROMFILE romFiles[] = {                                                       // In /roms/comx35
+static ROMFILE romFiles[] = {                                                       // In /roms/comx-35
     { "comx35.rom",COMX_ROM_SIZE,NULL },
     { NULL,0,NULL }
 };
@@ -138,7 +138,7 @@ static bool _SaveMemory(void) {
  */
 static bool _LoadROM(void) {
     CTLSetWaiting(true);
-    if (!ROMLoad("comx35",romFiles,CTLUpdate)) return false;
+    if (!ROMLoad("comx-35",romFiles,CTLUpdate)) return false;
     CTLSetWaiting(false);
     return true;
 }

@@ -21,7 +21,7 @@
 #       programs    Every program in disks, if there are any : each loads, and runs
 #
 #       It runs as fast as it can, for a number of frames, so the results are the same each time. It needs the
-#       ROM, in build/roms/comx35.
+#       ROM, in build/roms/comx-35.
 #
 # *******************************************************************************************
 
@@ -141,7 +141,7 @@ def TestStorage(r):
         m = Run(tmp,900,"-type","PLOAD \"NOTHERE\"\\nDLOAD \"PROG\"\\n")
         r.Check("PLOAD of nothing : error 57","57" in m.Text(),m.Text())
         r.Check("DLOAD of a program : error 58","58" in m.Text(),m.Text())
-        os.mkdir(os.path.join(tmp,"comx35"));os.rename(name,os.path.join(tmp,"comx35","Another One.COMX"))
+        os.mkdir(os.path.join(tmp,"comx-35"));os.rename(name,os.path.join(tmp,"comx-35","Another One.COMX"))
         m = Run(tmp,900,"-type","PLOAD \"another one\"\\nLIST\\n")
         r.Check("PLOAD looks in the comx35 folder","ONE" in m.Text().split("LIST")[-1],m.Text())
 
@@ -201,8 +201,8 @@ def TestControl(r):
             Control("resume")
             r.Check("control : television ntsc",Control("television","ntsc").strip() == "ntsc")
             with open(os.path.join(tmp,"local.comx"),"wb") as f: f.write(Comx(1,[0x5000,0x5000 + len(BOX),0x5000],BOX))
-            Control("mkdir","comx35");Control("put",os.path.join(tmp,"local.comx"),"comx35/")
-            Control("start","comx35/local.comx");time.sleep(1);Control("ready")
+            Control("mkdir","comx-35");Control("put",os.path.join(tmp,"local.comx"),"comx-35/")
+            Control("start","comx-35/local.comx");time.sleep(1);Control("ready")
             r.Check("control : start",Control("peek","real","20410","9").split()[1:10] == ["3F"] * 9,Control("peek","real","20410","9"))
         except subprocess.CalledProcessError as e:
             r.Check("control : " + " ".join(e.cmd[4:]),False,e.stdout.decode())
@@ -215,7 +215,7 @@ def TestPrograms(r):
         r.lines.append("SKIP programs : there are none in disks")
         return
     with tempfile.TemporaryDirectory() as tmp:
-        os.symlink(DISKS,os.path.join(Storage(tmp),"comx35"))
+        os.symlink(DISKS,os.path.join(Storage(tmp),"comx-35"))
         def One(name):
             with open(os.path.join(DISKS,name),"rb") as f: head = f.read(5)
             if head[1:] != b"COMX" or head[0] not in (1,2): return None
@@ -231,8 +231,8 @@ def Main():
     parser = argparse.ArgumentParser(description = "Tests the COMX-35 emulator built for the PC.")
     parser.add_argument("group",nargs = "*",help = " ".join(GROUPS))
     args = parser.parse_args()
-    if not os.path.isdir(os.path.join(ROMS,"comx35")):
-        print("The ROM isn't in build/roms/comx35 : see documents/roms.md")
+    if not os.path.isdir(os.path.join(ROMS,"comx-35")):
+        print("The ROM isn't in build/roms/comx-35 : see documents/roms.md")
         return 1
     failures = 0
     def One(name):

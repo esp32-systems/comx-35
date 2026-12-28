@@ -14,6 +14,6 @@
 
 Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
 
-Its ROM goes in roms/comx35 on the storage : see documents/roms.md.
+Its ROM goes in roms/comx-35 on the storage : see documents/roms.md.
 
-Example : comx35 -load "comx35/Appel Plukker.comx" -run
+Example : comx35 -load "comx-35/Appel Plukker.comx" -run

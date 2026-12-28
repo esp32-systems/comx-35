@@ -24,7 +24,7 @@
 #ifdef RUNTIME
 #define FILE_NAME       "/comx35.cfg"
 #else
-#define FILE_NAME       "/comx35/comx35.cfg"                                            // The rest of the card is for other things.
+#define FILE_NAME       "/comx-35/comx35.cfg"                                            // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (1024)                                                      // The most that is read
 
@@ -72,7 +72,7 @@ bool SETSave(void) {
     int size = 0;
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
     #ifndef RUNTIME
-    if (STGIsAvailable()) FSCreateDirectory("/comx35");
+    if (STGIsAvailable()) FSCreateDirectory("/comx-35");
     #endif
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
     if (h < 0) return false;

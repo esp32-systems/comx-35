@@ -5,7 +5,7 @@ make -C source/comx35 emulator
 python3 source/tests/runtests.py
 ```
 
-It needs the ROM, in `build/roms/comx35`. All of it takes about 25 seconds. A group's name after it runs only that.
+It needs the ROM, in `build/roms/comx-35`. All of it takes about 25 seconds. A group's name after it runs only that.
 
 | Group | |
 | --- | --- |

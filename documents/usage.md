@@ -76,7 +76,7 @@ Print Screen opens it over the display, and the COMX stops until it is closed. U
 | Television | PAL (50 frames a second, 9 lines to a character), or NTSC (60, and 8). It starts again |
 | Speed | Normal, 2, 4 or 8 times, or Turbo |
 
-The settings are kept in `comx35.cfg` (on the SD card, in `/comx35`).
+The settings are kept in `comx35.cfg` (on the SD card, in `/comx-35`).
 
 ## Programs
 

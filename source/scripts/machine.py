@@ -20,7 +20,7 @@ from control import *
 
 NAME = "the COMX-35"
 GREETING = "COMXCONTROL"
-ROMS = "comx35"
+ROMS = "comx-35"
 HAS = "try sound regs load type joy screen menu"
 FRAME_RATE = 50
 PARTS = [("CDP1802","the CPU"),("Video","making the picture"),("Others","the sound and the keyboard")]
@@ -28,7 +28,7 @@ REGISTERS = ["R{0:X}".format(i) for i in range(16)] + ["D","DF","P","X","T","IE"
 JOYSTICK = { "up":0x01,"down":0x02,"left":0x04,"right":0x08,"fire":0x10 }
 PLAYERS = {}
 JOYSTICK_WORD = "JOY"
-START_DIRECTORY = "/comx35"
+START_DIRECTORY = "/comx-35"
 LOAD_AT = None
 TYPING = None
 MEMORIES = { "real":("MEMREAD","MEMWRITE","whatever the CPU sees : 1xxxx the page memory, 2xxxx the character memory") }

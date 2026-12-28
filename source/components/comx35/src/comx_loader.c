@@ -20,7 +20,7 @@
 //          6   BASIC (F&M)     As 2, the header's words relative to $4400.
 //
 //      A name is looked for as it is, then, whatever its case and with or without .comx, in the directory the last program
-//      came from, then /comx35, then the top one. A new file goes in the first of those there is.
+//      came from, then /comx-35, then the top one. A new file goes in the first of those there is.
 //
 
 #include <strings.h>
@@ -89,7 +89,7 @@ static bool _Find(const char *name,char *found) {
     if (!STGIsAvailable()) return false;
     const int32_t h = FSOpenMode((char *)name,FSMODE_READ);
     if (h >= 0) { FSClose(h);snprintf(found,FS_MAXFILENAMESIZE + 1,"%s",name);return true; }
-    return (directory[0] != '\0' && _FindIn(directory,name,found)) || _FindIn("/comx35",name,found) || _FindIn("/",name,found);
+    return (directory[0] != '\0' && _FindIn(directory,name,found)) || _FindIn("/comx-35",name,found) || _FindIn("/",name,found);
 }
 
 /**
@@ -119,7 +119,7 @@ static bool _Write(const char *name,int size) {
     char target[FS_MAXFILENAMESIZE+1];
     if (!STGIsAvailable()) return false;
     if (!_Find(name,target)) {
-        const char *where = (directory[0] != '\0') ? directory : _IsDirectory("/comx35") ? "/comx35" : "/";
+        const char *where = (directory[0] != '\0') ? directory : _IsDirectory("/comx-35") ? "/comx-35" : "/";
         if (strlen(where) + strlen(name) + 6 > FS_MAXFILENAMESIZE) return false;
         _Join(target,where,name,(strchr(name,'.') == NULL) ? ".comx" : "");
     }

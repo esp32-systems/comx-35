@@ -12,13 +12,13 @@
 #       python3 getroms.py <directory or .zip> [...]
 #
 #       It can't be downloaded from anywhere that is known to be allowed to give it away, so this looks through
-#       what you have, and in zip files, for the right one, by its SHA-256. It is put in build/roms/comx35 with
-#       its right name, where the PC's emulator looks as well as in /roms/comx35 on its storage. "control.py roms"
+#       what you have, and in zip files, for the right one, by its SHA-256. It is put in build/roms/comx-35 with
+#       its right name, where the PC's emulator looks as well as in /roms/comx-35 on its storage. "control.py roms"
 #       sends it from there to the SD card. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
 
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/comx35")
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/comx-35")
 ROMS = {                                                                        # Bytes, and SHA-256
     "comx35.rom":(16384,"eaaafa987aadff060dce0224c19d91cf6093e0bf2e167d765d75b7c55e3fb397"),
 }
