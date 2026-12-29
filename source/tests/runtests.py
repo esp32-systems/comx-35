@@ -43,9 +43,9 @@ class Results:
         self.failures += 0 if ok else 1
 
 def Storage(directory):                                                         # It has the ROM in it
-    if not os.path.exists(os.path.join(directory,"comx-35","system")):
+    if not os.path.exists(os.path.join(directory,"systems","roms","comx-35")):
         os.makedirs(os.path.join(directory,"comx-35"),exist_ok = True)
-        os.symlink(os.path.join(ROMS,"comx-35"),os.path.join(directory,"comx-35","system"))
+        os.symlink(os.path.join(ROMS,"comx-35"),os.path.join(directory,"systems","roms","comx-35"))
     return directory
 
 class Machine:                                                                  # What -dump saved

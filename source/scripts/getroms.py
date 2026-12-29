@@ -13,7 +13,7 @@
 #
 #       It can't be downloaded from anywhere that is known to be allowed to give it away, so this looks through
 #       what you have, and in zip files, for the right one, by its SHA-256. It is put in build/roms/comx-35 with
-#       its right name, where the PC's emulator looks as well as in /comx-35/system on its storage. "control.py roms"
+#       its right name, where the PC's emulator looks as well as in /systems/roms/comx-35 on its storage. "control.py roms"
 #       sends it from there to the SD card. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
