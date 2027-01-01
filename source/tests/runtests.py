@@ -12,7 +12,7 @@
 #
 #       runtests.py [group ...]             All of them, or some
 #
-#       cpu         The CDP1802's instructions (components/cpu1802/test)
+#       cpu         The CDP1802's instructions (shared/parts/1802/test)
 #       start       The title, and BASIC, on a PAL COMX and an NTSC one ; the frame's timing
 #       display     A character changed by a machine code program, the colours, the display off
 #       storage     PSAVE, PLOAD, DSAVE and DLOAD with a name ; each type of .comx ; errors
@@ -80,7 +80,7 @@ def Comx(kind,words,data):
 # *******************************************************************************************
 
 def TestCPU(r):
-    result = subprocess.run(["make","-s","-C",os.path.join(SOURCE,"components","cpu1802","test")],stdout = subprocess.PIPE,stderr = subprocess.STDOUT)
+    result = subprocess.run(["make","-s","-C",os.path.join(SOURCE,"shared","parts","1802","test")],stdout = subprocess.PIPE,stderr = subprocess.STDOUT)
     report = result.stdout.decode(errors = "replace").strip()
     r.Check("CDP1802 : " + report.split("\n")[-1],result.returncode == 0,report)
 

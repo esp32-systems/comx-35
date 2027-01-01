@@ -9,7 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      The CPU's code is built in here, with these (cpu1802/include/cpu_execute.h).
+//      The CPU's code is built in here, with these (the shared parts/1802).
 //
 
 #include "comx_local.h"

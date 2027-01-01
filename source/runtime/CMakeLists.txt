@@ -65,8 +65,8 @@ if (NOT EXISTS ${SHARED_DIR}/common)
 endif()
 
 include_directories(${LIBDIR}/include)
-foreach(part common display usb hid keyboard sound storage roms cpu1802 comx35 network control)
-    if (EXISTS ${LIBDIR}/${part})
+foreach(part common display usb hid keyboard sound storage roms 1802 comx35 network control)
+    if (EXISTS ${LIBDIR}/${part}/src)
         include_directories(${LIBDIR}/${part}/include)
     elseif (EXISTS ${SHARED_DIR}/${part})
         include_directories(${SHARED_DIR}/${part}/include)
@@ -122,7 +122,7 @@ file(GLOB_RECURSE SHARED_LIB
     "${SHARED_DIR}/keyboard/src/*.c"
     "${SHARED_DIR}/hid/src/*.c"
     "${SHARED_DIR}/roms/src/*.c"
-    "${LIBDIR}/cpu1802/src/*.c"
+    "${PARTS_DIR}/1802/src/*.c"
     "${LIBDIR}/comx35/src/*.c"
     "${SHARED_DIR}/network/src/network.c"
     "${LIBDIR}/control/src/*.c")

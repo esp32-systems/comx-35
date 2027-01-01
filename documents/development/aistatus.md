@@ -16,7 +16,7 @@ It follows the reference design, `/aux/systems/common/reference.md`.
 | --- | --- |
 | `source/comx35` | The application : options, the ROM, keys, menu, settings |
 | `source/components/comx35` | The machine : `components/comx35.md` has its files |
-| `source/components/cpu1802` | The CPU, and its debugger |
+| `source/shared/parts/1802` | The CPU, and its debugger |
 | The other components | The X16's |
 | `hardware.md`, `display.md` | How the COMX works |
 | `rom.md` | How its ROM works |

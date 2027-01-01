@@ -9,7 +9,7 @@ It needs the ROM, in `build/roms/comx-35`. All of it takes about 25 seconds. A g
 
 | Group | |
 | --- | --- |
-| `cpu` | Every instruction of the CDP1802 (`source/components/cpu1802/test`) |
+| `cpu` | Every instruction of the CDP1802 (`source/shared/parts/1802/test`) |
 | `start` | The title, and BASIC, PAL and NTSC |
 | `display` | A character changed by machine code, the colours, the border |
 | `storage` | `PSAVE`, `PLOAD`, `DSAVE` and `DLOAD`, each type of `.comx`, and errors |
