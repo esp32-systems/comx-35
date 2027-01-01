@@ -204,7 +204,7 @@ def TestControl(r):
             r.Check("control : television ntsc",Control("television","ntsc").strip() == "ntsc")
             with open(os.path.join(tmp,"local.comx"),"wb") as f: f.write(Comx(1,[0x5000,0x5000 + len(BOX),0x5000],BOX))
             Control("put",os.path.join(tmp,"local.comx"),"software/comx-35/")
-            Control("start","comx-35/local.comx");time.sleep(1);Control("ready")
+            Control("start","software/comx-35/local.comx");time.sleep(1);Control("ready")
             r.Check("control : start",Control("peek","real","20410","9").split()[1:10] == ["3F"] * 9,Control("peek","real","20410","9"))
         except subprocess.CalledProcessError as e:
             r.Check("control : " + " ".join(e.cmd[4:]),False,e.stdout.decode())
