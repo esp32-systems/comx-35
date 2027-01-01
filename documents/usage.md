@@ -21,6 +21,8 @@ Options go after `ARGS=`, in quotes : `make -C source/comx35 run ARGS="-ntsc"`.
 
 | Option | Does |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-load <file>` | Start, and load a program : its place on the storage, or only its name |
 | `-run` | And run it : `RUN`, or `CALL` for machine code |
 | `-ntsc`, `-pal` | Which COMX. Without one, the last that the menu chose, and at first PAL |
