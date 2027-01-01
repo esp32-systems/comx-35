@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      Runs the COMX in real time, a frame (a 50th of a second, or a 60th) at a time. Scroll Lock stops it, in the
-//      debugger (the runtime's -debug starts it stopped), and Print Screen opens the menu. In the runtime
+//      debugger (the runtime's -debug starts it stopped), and Ctrl-F11 opens the menu. In the runtime
 //      the options in help.txt can be given.
 //
 
@@ -175,7 +175,7 @@ int MAINPROGRAM(void) {
     #ifdef CPU_DEBUGGER
     DBGSetIdle(CTLUpdate);                                                          // Commands work in the debugger too.
     #endif
-    LOG("COMX-35, %s : Print Screen the menu, Scroll Lock the debugger",COMXIsNTSC() ? "NTSC" : "PAL");
+    LOG("COMX-35, %s : Ctrl-F11 the menu, Scroll Lock the debugger",COMXIsNTSC() ? "NTSC" : "PAL");
     COMXStartClock();
     while (COMAppRunning()) {
         CTLUpdate();                                                                // Commands from control.py

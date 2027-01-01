@@ -9,7 +9,7 @@ This is an emulator for the COMX-35, a home computer of 1983 built round RCA's C
 | **Programs** | `.comx` files load at once, from the menu or with `PLOAD "NAME"`. `PSAVE "NAME"` makes one. |
 | **The picture** | The CDP1869 and CDP1870's, a line at a time, for a PAL COMX or an NTSC one. |
 | **The sound** | The tone and the noise. |
-| **The menu (Print Screen)** | Programs, the television, and the speed. |
+| **The menu (Ctrl-F11)** | Programs, the television, and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, the video chips and memory. Step, step over, run to a breakpoint, reset. |
 
 ```

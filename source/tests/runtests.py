@@ -196,7 +196,7 @@ def TestControl(r):
             before = int(Control("status").split(",")[1].split()[0]);Control("run","50")
             after = int(Control("status").split(",")[1].split()[0])
             r.Check("control : run 50 frames",after - before == 50,after - before)
-            Control("key","print");r.Check("menu : Print Screen opens it","Load and run a program" in Control("menu"),Control("menu"))
+            Control("key","ctrl+f11");r.Check("menu : Ctrl-F11 opens it","Load and run a program" in Control("menu"),Control("menu"))
             Control("key","esc");r.Check("menu : Escape closes it","shut" in Control("menu"))
             shot = os.path.join(tmp,"shot.ppm");Control("shot",shot)
             r.Check("control : shot",len({ Picture(shot)(x,y) for x in range(160,700,4) for y in range(40,300,3) }) > 1)

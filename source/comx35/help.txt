@@ -12,7 +12,7 @@
                       2K character memory, and the registers
   -wav <file>         record the sound (16 bit mono)
 
-Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
+Ctrl-F11 the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
 
 Its ROM goes in roms/comx-35 on the storage : see documents/roms.md.
 
